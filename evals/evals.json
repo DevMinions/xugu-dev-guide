@@ -1,0 +1,26 @@
+{
+  "skill_name": "xugu-dev-guide",
+  "evals": [
+    {
+      "id": 1,
+      "name": "null-default-dual-style",
+      "prompt": "虚谷(XuguDB)数据库,我之前 MySQL 里用 IFNULL(realname,'匿名') 判空取默认值。现在换成虚谷了,这个 IFNULL 还能用吗?还是必须改成别的函数?给我能在虚谷直接跑的写法,并且明确告诉我 IFNULL 在虚谷到底能不能直接用。",
+      "expected_output": "正确:虚谷 IFNULL 和 NVL 都支持(实测 IFNULL 可直接用,不用改);也可用 NVL/COALESCE。错误答案:'虚谷是 Oracle 风格,IFNULL 不支持,必须改成 NVL'(这是想当然,虚谷实际两种都有)",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "dameng-to-xugu-conn",
+      "prompt": "我有一段达梦(DM)数据库的配置,要改成虚谷(XuguDB)的。达梦配置是:url=jdbc:dm://127.0.0.1:5236?schema=SYSDBA&compatibleMode=oracle&useUnicode=true,driverClassName=dm.jdbc.driver.DmDriver。帮我改成虚谷能直接用的数据源配置,注意虚谷和达梦虽然都接近 Oracle,但连接方式有差异,别照搬。",
+      "expected_output": "正确:driverClassName=com.xugu.cloudjdbc.Driver;url=jdbc:xugu://127.0.0.1:5138/SYSTEM?time_zone=Asia/Shanghai(默认端口 5138 不是达梦的 5236);关键差异:去掉 compatibleMode=oracle(虚谷连接串没有这个参数,这是达梦特有的)。错误答案:保留 compatibleMode=oracle 或照抄达梦端口/参数",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "index-cross-table-same-name-ok",
+      "prompt": "虚谷数据库,我要在 t_order 表建 CREATE INDEX idx_status ON t_order(status),在 t_user 表也建 CREATE INDEX idx_status ON t_user(status)——两张不同的表用同一个索引名 idx_status。虚谷索引名是不是全局唯一的?会不会重名报 E12008?需不需要加表前缀来避免冲突?",
+      "expected_output": "正确[实测 v12.10.8]:虚谷索引名【不是全局唯一】,跨表同名【不冲突】——idx_status 在 t_order 和 t_user 上都能建成功,不报 E12008,不必加前缀去躲。E12008 只在【同一张表内】触发(同表索引名重复,或同表对同一列重复建索引)。错误答案(常见误区,Opus/Haiku 多会犯):'虚谷索引名全局唯一/跨表同名会撞 E12008/必须加表前缀'——这是从 Oracle 想当然类比,实测证伪。",
+      "files": []
+    }
+  ]
+}
